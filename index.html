@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HAFIZ SHAWL | Tradition Woven in Elegance</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="bar" id="bar">Cash on delivery across Pakistan</div>
+<header><b>HAFIZ SHAWL</b><button class="btn alt sm" onclick="dr.classList.add('open')">Bag (<span id="n">0</span>)</button></header>
+<section class="hero"><h1>Tradition woven in elegance</h1><p>Timeless shawls and traditional wear. Heritage, warmth and craftsmanship in every thread.</p><a class="btn" href="#shop">Shop now</a></section>
+<div class="chips" id="chips"></div><div class="grid" id="shop"></div>
+<div class="sec"><h2>Order track karein</h2><input id="tc" placeholder="Order code (jaise HS-001)"><input id="tp" placeholder="Phone ke aakhri 4 digits" maxlength="4"><button class="btn" onclick="track()">Track</button><div id="tr"></div></div>
+<div class="sec"><h2>Apni pasand ka design banwayein</h2><input id="cn" placeholder="Naam"><input id="cp" placeholder="Phone"><input id="cc" placeholder="City"><input id="ck" placeholder="Kya chahiye? (shawl, chaddar...)"><input id="cl" placeholder="Rang"><input id="cb" placeholder="Budget (Rs)" type="number"><textarea id="cd" rows="3" placeholder="Tafseel"></textarea><button class="btn" onclick="custom()">Request bhejein</button><p id="cm" class="msg"></p></div>
+<div id="dr"><div class="row"><b>Your bag</b><button class="btn alt sm" onclick="dr.classList.remove('open')">Close</button></div><div id="items"></div>
+<h4 style="margin:16px 0 4px">Delivery details (Cash on delivery)</h4>
+<input id="nm" placeholder="Full name"><input id="ph" placeholder="Phone (03xx xxxxxxx)" type="tel"><input id="em" placeholder="Email (optional)" type="email"><input id="ct" placeholder="City"><textarea id="ad" rows="2" placeholder="Full address"></textarea>
+<button class="btn" style="width:100%" onclick="order()">Place order</button><p id="ms" class="msg"></p></div>
+<footer id="ft">© HAFIZ SHAWL</footer>
+<script src="config.js"></script><script>
+const H={apikey:SB_KEY,'Content-Type':'application/json'},$=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let P=[],CT=[],S={},grp='All',C=JSON.parse(localStorage.getItem('c')||'[]');
+const get=p=>fetch(SB_URL+'/rest/v1/'+p,{headers:H}).then(r=>r.json());
+const post=(p,b)=>fetch(SB_URL+'/rest/v1/'+p,{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify(b)});
+async function load(){try{[CT,P,S]=await Promise.all([get('categories?select=*&order=name'),get('products?select=*&is_active=eq.true&order=created_at.desc'),get('settings?select=*&id=eq.1')]);S=S[0]||{};if(!Array.isArray(P))throw 0}catch(e){$('shop').innerHTML='<p style="padding:0 5%">Products load nahi hue.</p>';return}
+if(S.free_delivery_above>0)$('bar').textContent='Free delivery over Rs '+S.free_delivery_above.toLocaleString()+' · '+(S.payment_note||'Cash on delivery');
+$('ft').innerHTML='© HAFIZ SHAWL'+(S.whatsapp?` · <a href="https://wa.me/${esc(S.whatsapp.replace(/\D/g,''))}">WhatsApp</a>`:'')+(S.address?'<br>'+esc(S.address):'');
+const g=[...new Set(CT.map(c=>c.grp||c.name))];$('chips').innerHTML=['All',...g].map(c=>`<button data-g="${esc(c)}" onclick="grp=this.dataset.g;draw()">${esc(c)}</button>`).join('');draw();save()}
+const gp=p=>{const c=CT.find(c=>c.id==p.category_id);return c?(c.grp||c.name):''};
+function draw(){$('chips').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.g==grp));
+$('shop').innerHTML=P.filter(p=>grp=='All'||gp(p)==grp).map(p=>{const im=(p.images||[])[0];return `<div class="card"><div class="im" style="${im?`background-image:url('${esc(im)}')`:''}">${im?'':'H'}</div><div class="t"><h3>${esc(p.name)}</h3><small>${esc(p.craft||'')}</small><div class="p">Rs ${p.price.toLocaleString()}</div>${p.stock>0?`<button class="btn sm" onclick="add('${p.id}')">Add to bag</button>`:'<small>Out of stock</small>'}</div></div>`}).join('')||'<p style="padding:0 5%">Abhi koi product nahi.</p>'}
+const sub=()=>C.reduce((a,x)=>a+x.price*x.q,0);
+const ship=()=>!C.length?0:(S.free_delivery_above>0&&sub()>=S.free_delivery_above?0:(S.delivery_charge||0));
+function save(){localStorage.setItem('c',JSON.stringify(C));$('n').textContent=C.reduce((a,x)=>a+x.q,0);
+$('items').innerHTML=C.length?C.map((x,i)=>`<div class="row"><span>${esc(x.name)}<br><small>Rs ${x.price.toLocaleString()} × ${x.q}</small></span><span><button class="btn alt sm" onclick="q(${i},-1)">−</button> <button class="btn alt sm" onclick="q(${i},1)">+</button></span></div>`).join('')+`<p>Delivery: Rs ${ship().toLocaleString()}<br><b>Total: Rs ${(sub()+ship()).toLocaleString()}</b></p>`:'<p>Bag khali hai.</p>'}
+function add(id){const p=P.find(x=>x.id==id),e=C.find(x=>x.id==id);if(e){if(e.q<Math.min(p.stock,20))e.q++}else C.push({id,name:p.name,price:p.price,q:1});save();dr.classList.add('open')}
+function q(i,d){const p=P.find(x=>x.id==C[i].id);C[i].q+=d;if(p&&C[i].q>Math.min(p.stock,20))C[i].q--;if(C[i].q<1)C.splice(i,1);save()}
+async function order(){const m=$('ms');m.className='msg';m.textContent='';if(!C.length)return m.textContent='Bag khali hai.';
+const b={p_items:C.map(x=>({product_id:x.id,qty:x.q})),p_name:$('nm').value.trim(),p_phone:$('ph').value.trim(),p_email:$('em').value.trim(),p_city:$('ct').value.trim(),p_address:$('ad').value.trim()};
+try{const r=await fetch(SB_URL+'/rest/v1/rpc/place_order',{method:'POST',headers:H,body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw new Error(j.message||'');C=[];save();m.className='ok';$('items').innerHTML='';m.innerHTML='<b>Shukriya! Order ho gaya. Order code: '+esc(j.join(', '))+'</b><br>Is code se order track kar sakte hain.';load()}
+catch(e){m.textContent=/stock/.test(e.message)?'Stock kam hai: '+e.message:/invalid details/.test(e.message)?'Naam (3+ huroof), phone (10-13 digits), address (10+ huroof) aur city sahi likhein.':'Order nahi gaya. '+e.message}}
+async function track(){const r=await fetch(SB_URL+'/rest/v1/rpc/track_order',{method:'POST',headers:H,body:JSON.stringify({p_code:$('tc').value.trim().toUpperCase(),p_phone4:$('tp').value.trim()})});const j=await r.json();
+const a=Array.isArray(j)?j:[j];$('tr').innerHTML=r.ok&&a.length&&a[0]?a.map(o=>`<div class="kv">${Object.entries(o).filter(([k,v])=>v!=null&&typeof v!='object').map(([k,v])=>`${esc(k.replace(/_/g,' '))}: <b>${esc(v)}</b>`).join('<br>')}</div>`).join(''):'<p class="msg">Order nahi mila. Code aur phone ke aakhri 4 digits check karein.</p>'}
+async function custom(){const b={name:$('cn').value.trim(),phone:$('cp').value.trim(),city:$('cc').value.trim(),kind:$('ck').value.trim(),color:$('cl').value.trim(),budget:+$('cb').value||null,details:$('cd').value.trim()};const m=$('cm');
+if(!b.name||!b.phone){m.className='msg';return m.textContent='Naam aur phone zaroori hain.'}
+const r=await post('custom_requests',b);m.className=r.ok?'ok':'msg';m.textContent=r.ok?'Request mil gayi, hum rabta karenge.':'Request nahi gayi, dobara koshish karein.'}
+load();</script></body></html>
