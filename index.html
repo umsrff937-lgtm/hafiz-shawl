@@ -1,70 +1,17 @@
-
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>HAFIZ SHAWL | Tradition Woven in Elegance</title><link rel="stylesheet" href="style.css"></head><body>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>HAFIZ SHAWL | Tradition Woven in Elegance</title>
+<meta name="description" content="HAFIZ SHAWL: shawls, velvet suits and traditional wear. Cash on delivery across Pakistan."><meta property="og:title" content="HAFIZ SHAWL"><meta property="og:description" content="Tradition woven in elegance. Shawls, velvet suits and traditional wear."><meta property="og:type" content="website"><meta property="og:image" content="https://eknyqixcficgdkpthutq.supabase.co/storage/v1/object/public/products/logo.png"><meta name="theme-color" content="#2e1a10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232e1a10'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23faf5ea' font-family='Georgia'%3EH%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
 <div class="bar" id="bar">Cash on delivery across Pakistan</div>
-<header><b>HAFIZ SHAWL</b><button class="btn alt sm" onclick="dr.classList.add('open')">Bag (<span id="n">0</span>)</button>
-<nav><a href="#myorders"><b style="font:600 13px Inter">My Orders</b></a><a href="#fl">Shop</a><a href="#collections">Collections</a><a href="#story">Our Story</a><a href="#contact">Contact</a><a href="#custom">Custom</a></nav></header>
-<section class="hero"><h1>Tradition woven in elegance</h1><p>Timeless shawls and traditional wear. Heritage, warmth and craftsmanship in every thread.</p><a class="btn" href="#fl">Shop now</a></section>
-<div class="flt" id="fl"><input id="sr" placeholder="Search shawls, suits..." oninput="draw()"><label>Max price <b id="pv"></b></label><input type="range" id="pr" min="0" step="500" oninput="draw()"><div class="chips" id="chips"></div></div>
-<div class="grid" id="shop"></div>
-<div class="sec" id="collections"><h2>Collections</h2></div><div class="tiles" id="tiles"></div>
-<div class="sec" id="myorders"><h2>My Orders</h2><div id="mo"></div><p class="mut" style="font-size:13px">Ya order code se track karein:</p><input id="tc" placeholder="Order code (jaise HS-001)"><input id="tp" placeholder="Phone ke aakhri 4 digits" maxlength="4"><button class="btn" onclick="track()">Track</button><div id="tr"></div></div>
-<div class="sec" id="story"><h2>Our Story</h2><p>HAFIZ SHAWL celebrates Pakistani craftsmanship, traditional patterns and timeless elegance.</p></div>
-<div class="sec" id="contact"><h2>Contact</h2><div id="ci"></div></div>
-<div class="sec" id="custom"><h2>Apni pasand ka design banwayein</h2><input id="cn" placeholder="Naam"><input id="cp" placeholder="Phone" type="tel"><input id="cc" placeholder="City"><input id="ck" placeholder="Kya chahiye? (shawl, suit...)"><input id="cl" placeholder="Rang"><input id="cb" placeholder="Budget (kam az kam Rs 25,000)" type="number"><textarea id="cd" rows="3" placeholder="Tafseel (kam az kam 10 huroof)"></textarea><button class="btn" onclick="custom()">Request bhejein</button><p id="cm" class="msg"></p></div>
-<div id="pp"></div><div id="ts"></div>
-<div id="dr"><div class="row"><b>Your bag</b><button class="btn alt sm" onclick="dr.classList.remove('open')">Close</button></div><div id="items"></div>
-<h4 style="margin:16px 0 4px">Delivery details (Cash on delivery)</h4>
-<input id="nm" placeholder="Full name"><input id="ph" placeholder="Phone (03xx xxxxxxx)" type="tel"><input id="em" placeholder="Email (optional)" type="email"><input id="ct" placeholder="City"><textarea id="ad" rows="2" placeholder="Full address"></textarea>
-<button class="btn" style="width:100%" onclick="order()">Place order</button><p id="ms" class="msg"></p></div>
-<footer>© HAFIZ SHAWL</footer>
-<script src="config.js"></script><script>
-const H={apikey:SB_KEY,'Content-Type':'application/json'},$=i=>document.getElementById(i);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let P=[],CT=[],S={},grp='All',catId=null,C=JSON.parse(localStorage.getItem('c')||'[]');
-const get=p=>fetch(SB_URL+'/rest/v1/'+p,{headers:H}).then(r=>r.json());
-const post=(p,b)=>fetch(SB_URL+'/rest/v1/'+p,{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify(b)});
-const rpc=(f,b)=>fetch(SB_URL+'/rest/v1/rpc/'+f,{method:'POST',headers:H,body:JSON.stringify(b)});
-const kvs=o=>Object.entries(o).filter(([k,v])=>v!=null&&typeof v!='object').map(([k,v])=>`${esc(k.replace(/_/g,' '))}: <b>${esc(v)}</b>`).join('<br>');
-function toast(t){$('ts').textContent=t;$('ts').style.opacity=1;setTimeout(()=>$('ts').style.opacity=0,1800)}
-async function load(){try{[CT,P,S]=await Promise.all([get('categories?select=*&order=name'),get('products?select=*&is_active=eq.true&order=created_at.desc'),get('settings?select=*&id=eq.1')]);S=S[0]||{};if(!Array.isArray(P)||!Array.isArray(CT))throw 0}catch(e){$('shop').innerHTML='<p style="padding:0 5%">Products load nahi hue.</p>';return}
-if(S.free_delivery_above>0)$('bar').textContent='Free delivery over Rs '+S.free_delivery_above.toLocaleString()+' · '+(S.payment_note||'Cash on delivery');
-$('ci').innerHTML=[S.shop_phone&&'Phone: '+esc(S.shop_phone),S.whatsapp&&`WhatsApp: <a href="https://wa.me/${esc(S.whatsapp.replace(/\D/g,''))}"><u>${esc(S.whatsapp)}</u></a>`,S.email&&'Email: '+esc(S.email),S.address&&'Address: '+esc(S.address)].filter(Boolean).join('<br>')||'Jald aa raha hai.';
-const mx=Math.ceil(Math.max(1000,...P.map(p=>p.price))/500)*500;$('pr').max=mx;$('pr').value=mx;
-const g=[...new Set(CT.map(c=>c.grp||c.name))];$('chips').innerHTML=['All',...g].map(c=>`<button data-g="${esc(c)}" onclick="grp=this.dataset.g;catId=null;draw()">${esc(c)}</button>`).join('');
-$('tiles').innerHTML=CT.map(c=>`<div class="tile" onclick="pick('${c.id}')"><div class="im" style="${c.image_url?`background-image:url('${esc(c.image_url)}')`:''}">${c.image_url?'':esc(c.name[0])}</div><b>${esc(c.name)}</b></div>`).join('');draw();save();loadMy()}
-function pick(id){catId=id;grp='All';draw();$('fl').scrollIntoView()}
-const gp=p=>{const c=CT.find(c=>c.id==p.category_id);return c?(c.grp||c.name):''};
-function draw(){$('chips').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!catId&&b.dataset.g==grp));
-const mx=+$('pr').value,s=$('sr').value.trim().toLowerCase();$('pv').textContent='Rs '+mx.toLocaleString();
-$('shop').innerHTML=P.filter(p=>(grp=='All'||gp(p)==grp)&&(!catId||p.category_id==catId)&&p.price<=mx&&(p.name+' '+(p.craft||'')+' '+(p.description||'')).toLowerCase().includes(s)).map(p=>{const im=(p.images||[])[0];return `<div class="card" onclick="show('${p.id}')"><div class="im" style="${im?`background-image:url('${esc(im)}')`:''}">${im?'':'H'}</div><div class="t"><h3>${esc(p.name)}</h3><small>${esc(p.craft||'')}</small><div class="p">Rs ${p.price.toLocaleString()}</div>${p.stock>0?`<button class="btn sm" onclick="event.stopPropagation();add('${p.id}')">Add to bag</button>`:'<small>Out of stock</small>'}</div></div>`}).join('')||'<p style="padding:0 5%">Koi product nahi mila.</p>'}
-const dl=()=>{const d=(S.delivery_charge||0).toLocaleString();return S.free_delivery_above>0?`Free over Rs ${S.free_delivery_above.toLocaleString()}, warna Rs ${d}`:`Rs ${d}`};
-function cnt(e){const c=$('cn');if(c)c.textContent=(Math.round(e.scrollLeft/e.clientWidth)+1)+'/'+e.children.length}
-function show(id){const p=P.find(x=>x.id==id),im=p.images||[];
-$('pp').innerHTML=`<div class="pt"><button class="btn alt sm" onclick="closeP()">← Back</button><b>HAFIZ SHAWL</b><button class="btn alt sm" onclick="closeP();dr.classList.add('open')">Bag (${$('n').textContent})</button></div><div class="cw"><div class="car" onscroll="cnt(this)">${im.length?im.map(u=>`<img src="${esc(u)}" alt="">`).join(''):'<div class="ph im">H</div>'}</div>${im.length>1?`<div class="cn" id="cn">1/${im.length}</div>`:''}</div><div class="pi"><div class="pr">Rs ${p.price.toLocaleString()}</div><h2 style="font-size:26px">${esc(p.name)}</h2>${p.craft?`<span class="bd">${esc(p.craft)}</span>`:''}<p class="mut">${p.stock>0?'In stock ('+p.stock+' available)':'Out of stock'}<br>Delivery: ${dl()}<br>${esc(S.payment_note||'Cash on delivery')}</p><h3>Details</h3><p style="white-space:pre-line">${esc(p.description||'')}</p></div><div class="ab">${p.stock>0?`<button class="btn alt" onclick="add('${p.id}',0)">Add to bag</button><button class="btn" onclick="add('${p.id}');closeP()">Buy now</button>`:'<button class="btn alt" disabled>Out of stock</button>'}</div>`;
-$('pp').classList.add('open');$('pp').scrollTop=0;history.pushState({p:1},'')}
-function closeP(){if(history.state&&history.state.p)history.back();else $('pp').classList.remove('open')}
-addEventListener('popstate',()=>$('pp').classList.remove('open'));
-const sub=()=>C.reduce((a,x)=>a+x.price*x.q,0);
-const ship=()=>!C.length?0:(S.free_delivery_above>0&&sub()>=S.free_delivery_above?0:(S.delivery_charge||0));
-function save(){localStorage.setItem('c',JSON.stringify(C));$('n').textContent=C.reduce((a,x)=>a+x.q,0);
-$('items').innerHTML=C.length?C.map((x,i)=>`<div class="row"><span>${esc(x.name)}<br><small>Rs ${x.price.toLocaleString()} × ${x.q}</small></span><span><button class="btn alt sm" onclick="q(${i},-1)">−</button> <button class="btn alt sm" onclick="q(${i},1)">+</button></span></div>`).join('')+`<p>Delivery: Rs ${ship().toLocaleString()}<br><b>Total: Rs ${(sub()+ship()).toLocaleString()}</b></p>`:'<p>Bag khali hai.</p>'}
-function add(id,o=1){const p=P.find(x=>x.id==id),e=C.find(x=>x.id==id);if(e){if(e.q<Math.min(p.stock,20))e.q++}else C.push({id,name:p.name,price:p.price,q:1});save();if(o)dr.classList.add('open');else toast('Bag mein add ho gaya')}
-function q(i,d){const p=P.find(x=>x.id==C[i].id);C[i].q+=d;if(p&&C[i].q>Math.min(p.stock,20))C[i].q--;if(C[i].q<1)C.splice(i,1);save()}
-async function order(){const m=$('ms');m.className='msg';m.textContent='';if(!C.length)return m.textContent='Bag khali hai.';
-const b={p_items:C.map(x=>({product_id:x.id,qty:x.q})),p_name:$('nm').value.trim(),p_phone:$('ph').value.trim(),p_email:$('em').value.trim(),p_city:$('ct').value.trim(),p_address:$('ad').value.trim()};
-try{const r=await rpc('place_order',b);const j=await r.json();if(!r.ok)throw new Error(j.message||'');
-const L=JSON.parse(localStorage.getItem('o')||'[]');j.forEach(c=>L.unshift({c,p:b.p_phone.replace(/\D/g,'').slice(-4)}));localStorage.setItem('o',JSON.stringify(L.slice(0,30)));
-C=[];save();m.className='ok';$('items').innerHTML='';m.innerHTML='<b>Shukriya! Order ho gaya. Order code: '+esc(j.join(', '))+'</b><br>Upar "My Orders" mein dekh sakte hain.';load()}
-catch(e){m.textContent=/stock/.test(e.message)?'Stock kam hai: '+e.message:/invalid details/.test(e.message)?'Naam (3+ huroof), phone (10-13 digits), address (10+ huroof) aur city sahi likhein.':'Order nahi gaya. '+e.message}}
-async function loadMy(){const L=JSON.parse(localStorage.getItem('o')||'[]'),el=$('mo');if(!L.length){el.innerHTML='<p class="mut">Is phone se abhi koi order nahi hua. Order karne ke baad yahan nazar aayega.</p>';return}
-const R=await Promise.all(L.map(x=>rpc('track_order',{p_code:x.c,p_phone4:x.p}).then(r=>r.ok?r.json():null).catch(()=>null)));
-el.innerHTML=L.map((x,i)=>{const a=R[i],o=Array.isArray(a)?a[0]:a;return `<div class="kv"><b>${esc(x.c)}</b><br>${o?kvs(o):'<span class="mut">Status abhi nahi mila</span>'}</div>`}).join('')+`<button class="btn alt sm" onclick="localStorage.removeItem('o');loadMy()">List saaf karein</button>`}
-async function track(){const r=await rpc('track_order',{p_code:$('tc').value.trim().toUpperCase(),p_phone4:$('tp').value.trim()});const j=await r.json();
-const a=Array.isArray(j)?j:[j];$('tr').innerHTML=r.ok&&a.length&&a[0]?a.map(o=>`<div class="kv">${kvs(o)}</div>`).join(''):'<p class="msg">Order nahi mila. Code aur phone ke aakhri 4 digits check karein.</p>'}
-async function custom(){const b={name:$('cn').value.trim(),phone:$('cp').value.trim(),city:$('cc').value.trim(),kind:$('ck').value.trim(),color:$('cl').value.trim(),budget:+$('cb').value||null,details:$('cd').value.trim()},m=$('cm');m.className='msg';
-const d=b.phone.replace(/\D/g,'');
-if(b.name.length<2||d.length<10||d.length>13)return m.textContent='Naam aur sahi phone number likhein.';
-if(b.budget&&b.budget<25000)return m.textContent='Budget kam az kam Rs 25,000 hona chahiye.';
-if(b.details.length<10)return m.textContent='Tafseel kam az kam 10 huroof likhein.';
-const r=await post('custom_requests',b);if(r.ok){m.className='ok';m.textContent='Request mil gayi, hum rabta karenge.'}else m.textContent='Request nahi gayi, maloomat check karke dobara koshish karein.'}
-load();</script></body></html>
+<header><b>HAFIZ SHAWL</b><button class="btn sm" onclick="bag()">Bag (<span id="n">0</span>)</button>
+<nav><a class="cm" onclick="custom()">Custom Made</a><a onclick="orders()">My Orders</a><a href="#fl">Shop</a><a onclick="colls()">Collections</a><a onclick="story()">Our Story</a><a onclick="policy()">Policies</a><a onclick="contact()">Contact</a></nav></header>
+<div id="adm"></div>
+<section class="hero"><h1 data-k="title"></h1><div id="gb"></div></section>
+<div class="trust"><span>Cash on delivery</span><span>Easy exchange</span><span>Pure craftsmanship</span></div>
+<div class="flt" id="fl"><input id="sr" placeholder="Search shawls, suits..." oninput="draw()"><label>Max price <b id="pv"></b></label><input type="range" id="pr" min="0" max="30000" step="500" value="30000" oninput="draw()"><div class="chips" id="chips"></div></div>
+<div class="grid" id="shop"><p style="padding:0 14px">Load ho raha hai...</p></div>
+<footer class="ft"><h3>HAFIZ SHAWL</h3><p>Dukan: <span data-k="addr"></span></p><p>Phone: <span data-k="phone"></span></p><p>WhatsApp: <span data-k="wa"></span></p><p>Timing: <span id="op"></span></p><p><span data-k="h1"></span></p><p><span data-k="h2"></span></p>
+<div class="lk">Look: <span class="d" onclick="pal('cream')" style="background:linear-gradient(90deg,#2e1a10 50%,#faf5ea 50%)"></span><span class="d" onclick="pal('bw')" style="background:linear-gradient(90deg,#000 50%,#fff 50%)"></span><span class="d" onclick="pal('blue')" style="background:linear-gradient(90deg,#0f2a52 50%,#f4f7fb 50%)"></span><a onclick="policy()" style="text-decoration:underline;cursor:pointer;margin-left:auto">Policies</a><a onclick="login()" style="text-decoration:underline;cursor:pointer">Admin login</a></div><p style="font-size:12px;opacity:.6;margin-top:14px">© HAFIZ SHAWL</p></footer>
+<div id="ts"></div>
+<script src="config.js"></script><script src="app1.js"></script><script src="app2.js"></script><script>document.body.classList.toggle('ed',E);setEd();load();</script></body></html>
