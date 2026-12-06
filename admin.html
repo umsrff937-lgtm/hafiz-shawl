@@ -1,15 +1,82 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Admin | FU</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#2e1a10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232e1a10'/%3E%3Ctext x='32' y='42' font-size='26' font-weight='bold' text-anchor='middle' fill='%23faf5ea' font-family='Georgia'%3EFU%3C/text%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{padding:0!important;text-align:left!important;color:var(--ink)!important;background:var(--card)!important;border-bottom:1px solid var(--line)}
+.hero:before{display:none!important}
+.xh{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;align-items:stretch}
+.xh-txt{padding:48px 26px 42px;display:flex;flex-direction:column;justify-content:center}
+.xeyebrow{font:700 11px Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.hero h1{font-size:clamp(34px,6vw,58px)!important;letter-spacing:-.01em!important;line-height:1.03!important;margin:0 0 14px!important;font-weight:800!important}
+.xsub{color:var(--mut);font-size:16px;max-width:440px;margin:0 0 22px;line-height:1.7}
+.hero #gb{margin:0 0 24px}
+.hero .gb{color:var(--ink);border:1px solid var(--line)}
+.hero .gb.on{background:var(--ink);color:var(--hdt);border-color:var(--ink)}
+.xcta{align-self:flex-start;background:var(--ink);color:var(--hdt);padding:14px 28px;border-radius:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;font-size:13px}
+.xh-img{position:relative;min-height:360px;background:linear-gradient(135deg,#4a2c1a,#241309)}
+.xh-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.xh-badge{position:absolute;right:16px;bottom:16px;background:rgba(36,19,9,.82);color:#fff;font:700 13px Inter,sans-serif;padding:9px 14px;border-radius:12px}
+.xcol{max-width:1100px;margin:30px auto 4px;padding:0 14px}
+.xtitle{font-size:27px;margin:0 0 4px;font-weight:800}
+.xlead{color:var(--mut);font-size:14px;margin:0 0 16px}
+.xcol-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.xcol-card{display:block;text-align:left;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);cursor:pointer;padding:0;transition:.25s}
+.xcol-card:hover{transform:translateY(-4px);box-shadow:0 16px 30px #0002;border-color:var(--gold)}
+.xcol-ph{height:160px;position:relative}
+.xcol-card.men .xcol-ph{background:linear-gradient(135deg,#3a5244,#16271f)}
+.xcol-card.women .xcol-ph{background:linear-gradient(135deg,#5a2342,#2a0d20)}
+.xcol-ph b{position:absolute;left:15px;bottom:11px;color:#fff;font:800 25px var(--hf)}
+.xcol-tx{padding:13px 15px}
+.xcol-tx b{font:700 16px var(--hf)}
+.xcol-tx small{display:block;color:var(--mut);margin-top:2px}
+.xstory{max-width:1100px;margin:20px auto;padding:34px 24px;background:
+radial-gradient(circle at 88% 10%,#ffffff12,transparent 42%),var(--hd);color:var(--hdt);border-radius:18px}
+.xstory h2{margin:0 0 10px;font-weight:800;letter-spacing:.01em}
+.xstory p{opacity:.85;max-width:640px;line-height:1.75;margin:0}
+@media(max-width:700px){.xh{grid-template-columns:1fr}.xh-img{min-height:240px;order:-1}.xh-txt{padding:34px 18px 30px}.xcol{margin-top:22px}}
+</style></head><body id="top">
 <div class="bar" id="bar">Cash on delivery across Pakistan</div>
 <header><b>FU</b><button class="btn sm" onclick="bag()">Bag (<span id="n">0</span>)</button>
 <nav><a class="cm" onclick="custom()">Custom Made</a><a onclick="orders()">My Orders</a><a href="#fl">Shop</a><a onclick="colls()">Collections</a><a onclick="story()">Our Story</a><a onclick="policy()">Policies</a><a onclick="contact()">Contact</a></nav></header>
 <div id="adm"></div>
-<section class="hero"><h1 data-k="title"></h1><div id="gb"></div></section>
+<section class="hero">
+<div class="xh">
+<div class="xh-txt">
+<span class="xeyebrow">Handmade · Pakistan</span>
+<h1 data-k="title"></h1>
+<p class="xsub">Tradition, woven in elegance. Handmade Pashmina shawls aur rich velvet suits, men aur women dono ke liye.</p>
+<div id="gb"></div>
+<a class="xcta" href="#fl">Shop Collection →</a>
+</div>
+<div class="xh-img">
+<img src="https://eknyqixcficgdkpthutq.supabase.co/storage/v1/object/public/products/p/17962831425879wox.jpg" alt="FU handmade Pashmina shawl">
+<span class="xh-badge">FU · Handmade</span>
+</div>
+</div>
+</section>
 <div class="trust"><span>Cash on delivery</span><span>Easy exchange</span><span>Pure craftsmanship</span></div>
+<section class="xcol">
+<h2 class="xtitle">Shop by collection</h2>
+<p class="xlead">Men aur Women ki alag collection. Card dabayein, sirf usi ke products neeche aa jayenge.</p>
+<div class="xcol-grid">
+<button class="xcol-card men" onclick="grp='Men';cat='';draw();document.getElementById('fl').scrollIntoView({behavior:'smooth'})">
+<div class="xcol-ph"><b>Men</b></div>
+<div class="xcol-tx"><b>Men's Collection</b><small>Shawls · Traditional · Accessories</small></div>
+</button>
+<button class="xcol-card women" onclick="grp='Women';cat='';draw();document.getElementById('fl').scrollIntoView({behavior:'smooth'})">
+<div class="xcol-ph"><b>Women</b></div>
+<div class="xcol-tx"><b>Women's Collection</b><small>Velvet Suits · Pashmina · More</small></div>
+</button>
+</div>
+</section>
 <div class="flt" id="fl"><input id="sr" placeholder="Search shawls, suits..." oninput="draw()"><label>Max price <b id="pv"></b></label><input type="range" id="pr" min="0" max="30000" step="500" value="30000" oninput="draw()"><div class="chips" id="chips"></div></div>
 <div class="grid" id="shop"><p style="padding:0 14px">Load ho raha hai...</p></div>
-<footer class="ft"><h3>FU</h3><p style="opacity:.7;margin-top:-6px">Fashion Unfolded</p><p>Dukan: <span data-k="addr"></span></p><p>Phone: <span data-k="phone"></span></p><p>WhatsApp: <span data-k="wa"></span></p><p>Timing: <span data-k="h1"></span></p><p><span data-k="h2"></span></p><p>Status: <span id="op"></span></p><p style="font-size:12px;opacity:.6;margin-top:14px">© FU Fashion Unfolded</p></footer>
+<section class="xstory">
+<h2>Crafted with care, worn with pride.</h2>
+<p>FU (Fashion Unfolded) Pakistani craftsmanship, handmade finishing aur timeless style par bana hai. Har shawl aur suit quality ke liye chun kar tayar hota hai. Cash on delivery, easy exchange aur Rs 15,000 se upar free delivery.</p>
+</section>
+<footer class="ft"><h3>FU</h3><p style="opacity:.7;margin-top:-6px">Fashion Unfolded</p><p>Dukan: <span data-k="addr"></span></p><p>Phone: <span data-k="phone"></span></p><p>WhatsApp: <span data-k="wa"></span></p><p>Timing: <span data-k="h1"></span></p><p><span data-k="h2"></span></p><span id="op" style="display:none"></span>
+<div class="lk"><a onclick="policy()" style="text-decoration:underline;cursor:pointer">Policies</a></div><p style="font-size:12px;opacity:.6;margin-top:14px">© FU Fashion Unfolded</p></footer>
 <div id="ts"></div>
 <script src="config.js"></script><script src="app1.js"></script><script src="app2.js"></script><script>document.body.classList.toggle('ed',E);setEd();load();if(!M)setTimeout(login,400);</script></body></html>
