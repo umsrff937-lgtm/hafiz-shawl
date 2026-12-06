@@ -1,99 +1,107 @@
 (function(){
 window.FU6=1;
-var BASE=[
-{k:'ph_hero_men',t:'Men hero photo',d:'Pathani topi aur shawl wali photo. Home page ke left card mein lagegi.'},
-{k:'ph_hero_women',t:'Women hero photo',d:'Velvet suit ya shawl pehni hui photo. Home page ke right card mein lagegi.'}
+var SP=[
+{k:'ph_logo',sel:'header b',t:'Logo (FU)',d:'Header ka FU logo. Apni logo PNG lagayein.',mode:'logo'},
+{k:'ph_hero',sel:'.xh-img',t:'Hero ki bari photo',d:'Sab se upar wali bari photo.',mode:'bg'},
+{k:'ph_men',sel:'.xcol-card.men .xcol-ph',t:'Men collection photo',d:'Men wale card ki photo.',mode:'bg'},
+{k:'ph_women',sel:'.xcol-card.women .xcol-ph',t:'Women collection photo',d:'Women wale card ki photo.',mode:'bg'},
+{k:'ph_story',sel:'.xstory',t:'Story box photo',d:'Neeche brown box ka background.',mode:'bg',ov:1}
 ];
+var TM={},IX={};
 document.head.insertAdjacentHTML('beforeend','<style>'+
-'#fuph{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:1100px;margin:16px auto 0;padding:0 14px}'+
-'#fuph .fux{position:relative;border-radius:16px;overflow:hidden;cursor:pointer;aspect-ratio:3/4;background:var(--line);background-size:cover;background-position:center;border:1px solid var(--line);transition:.25s}'+
-'#fuph .fux:hover{transform:translateY(-4px);box-shadow:0 18px 32px #0003}'+
-'#fuph .fux span{position:absolute;left:0;right:0;bottom:0;padding:16px 14px 14px;color:#fff;font:700 20px var(--hf);letter-spacing:.08em;background:linear-gradient(180deg,transparent,rgba(0,0,0,.78))}'+
-'#fuph .fux small{display:block;font:600 11px Inter,sans-serif;letter-spacing:.14em;opacity:.9;margin-top:3px}'+
-'#fucats{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;max-width:1100px;margin:0 auto 6px;padding:0 14px}'+
-'#fucats .fucat{position:relative;flex:none;width:130px;aspect-ratio:3/4;border-radius:14px;overflow:hidden;cursor:pointer;background-size:cover;background-position:center;background-color:var(--line);border:1px solid var(--line);transition:.2s}'+
-'#fucats .fucat:hover{transform:translateY(-3px)}'+
-'#fucats .fucat span{position:absolute;left:0;right:0;bottom:0;padding:9px 8px;color:#fff;font:700 13px var(--hf);letter-spacing:.03em;background:linear-gradient(180deg,transparent,rgba(0,0,0,.8));text-align:center}'+
-'.fupc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}'+
-'.fupc h3{margin:0 0 4px;font-size:18px}.fupc p{margin:0 0 8px;font-size:13px;color:var(--mut)}'+
-'.fupv{height:150px;border-radius:10px;background:var(--line) center/cover;display:flex;align-items:center;justify-content:center;font:700 26px var(--hf);color:#ffffffcc;margin-bottom:8px}'+
-'.fupc input[type=file]{margin:0 0 8px}'+
-'@media(max-width:520px){#fuph .fux span{font-size:17px}#fucats .fucat{width:108px}}'+
+'.fued{position:absolute;right:8px;top:8px;z-index:12;background:#c9a227;color:#221;border-radius:16px;padding:6px 11px;font:700 12px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 10px #0004;white-space:nowrap}'+
+'.fued:active{transform:scale(.95)}'+
+'.fugrid{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}'+
+'.futh{position:relative;width:86px;height:86px;border-radius:10px;background:var(--line) center/cover;border:1px solid var(--line)}'+
+'.futh b{position:absolute;top:-7px;right:-7px;width:23px;height:23px;border-radius:50%;background:#c0392b;color:#fff;font:700 15px/23px sans-serif;text-align:center;cursor:pointer}'+
+'.fuempty{border:1px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--mut);font-size:13px;margin:12px 0}'+
+'header b img.fulogo{height:30px;width:auto;display:block;border-radius:5px}'+
 '</style>');
-function fuGet(k){try{return (T&&T[k])||''}catch(e){return ''}}
-function fuSlots(){
-var a=BASE.slice();
-(CT||[]).forEach(function(c){a.push({k:'cat_photo_'+c.id,t:c.name+' category photo',d:'Is category ki banner strip mein dikhegi (Men ya Women section mein).'})});
-return a;
-}
-window.fuPhotos=function(){
-var h=fuSlots().map(function(s){
-var u=fuGet(s.k);
-return '<div class="fupc"><h3>'+s.t+'</h3><p>'+s.d+'</p>'+
-'<div class="fupv" id="fuv_'+s.k+'" style="'+(u?"background-image:url('"+esc(u)+"')":'')+'">'+(u?'':'FU')+'</div>'+
-'<input type="file" accept="image/*" onchange="fuUp(\''+s.k+'\',this)">'+
-(u?'<button class="btn alt sm" onclick="fuDel(\''+s.k+'\')">Photo hatayein</button>':'')+'</div>';
-}).join('');
-panel('Website Photos',h+'<p class="mut">Photo chunte hi apne aap upload aur save ho jati hai. Back dabayein aur site dekhein.</p>');
-};
-window.fuUp=async function(k,inp){
-var f=inp.files&&inp.files[0];if(!f)return;
+function sp(k){for(var i=0;i<SP.length;i++)if(SP[i].k==k)return SP[i];return null}
+function arr(k){var v='';try{v=(T&&T[k])||''}catch(e){}
+if(!v)return [];
+if(v.charAt(0)=='['){try{var a=JSON.parse(v);return (a&&a.length)?a:[]}catch(e){return []}}
+return [v]}
+async function put(k,a){await saveK(k,a.length?JSON.stringify(a):'')}
+function body(k){
+var s=sp(k),a=arr(k),h='<p class="mut">'+s.d+'</p>';
+if(a.length){h+='<div class="fugrid">';
+for(var i=0;i<a.length;i++)h+='<div class="futh" style="background-image:url(\''+esc(a[i])+'\')"><b onclick="fuRm(\''+k+'\','+i+')">×</b></div>';
+h+='</div>'}
+else h+='<div class="fuempty">Abhi koi photo nahi lagi.</div>';
+h+='<label class="btn" style="display:block;text-align:center;cursor:pointer">+ Photo jorein<input type="file" accept="image/*" multiple style="display:none" onchange="fuAdd(\''+k+'\',this)"></label>';
+h+='<p class="mut" style="margin-top:12px">2 ya 3 photos jorenge to woh apne aap badal badal kar chalengi. × dabane se photo hat jati hai.</p>';
+return h}
+function repaint(k){var d=window.fuPn;if(d&&d.parentNode){var b=d.querySelector('.pb');if(b)b.innerHTML=body(k)}}
+window.fuEdit=function(k){var s=sp(k);if(!s)return;window.fuPn=panel(s.t,body(k))};
+window.fuAdd=async function(k,inp){
+var f=inp.files;if(!f||!f.length)return;
 if(typeof upl!=='function')return toast('Upload tool nahi mila');
 toast('Upload ho rahi hai...');
-try{
-var url=await upl('products',f);
-await saveK(k,url);
-var v=document.getElementById('fuv_'+k);
-if(v){v.style.backgroundImage="url('"+url+"')";v.textContent=''}
-fuRenderAll();toast('Photo save ho gayi');
-}catch(e){toast('Upload nahi hui: '+e.message)}
-};
-window.fuDel=async function(k){
+try{var a=arr(k);
+for(var i=0;i<f.length;i++){a.push(await upl('products',f[i]))}
+await put(k,a);IX[k]=0;paint();repaint(k);toast('Photo lag gayi')}
+catch(e){toast('Upload nahi hui: '+e.message)}};
+window.fuRm=async function(k,i){
 if(!confirm('Ye photo hata dein?'))return;
-try{await saveK(k,'');var v=document.getElementById('fuv_'+k);if(v){v.style.backgroundImage='';v.textContent='FU'}fuRenderAll();toast('Hat gayi')}
-catch(e){toast('Nahi hat sakti: '+e.message)}
-};
-window.fuPick=function(g){try{grp=(grp==g?'':g);cat='';draw();var f=document.getElementById('fl');if(f)f.scrollIntoView({behavior:'smooth'})}catch(e){}};
-window.fuGoCat=function(id){try{var c=(CT||[]).find(function(x){return x.id==id});if(!c)return;cat=id;grp=c.grp||grp;draw();var f=document.getElementById('fl');if(f)f.scrollIntoView({behavior:'smooth'})}catch(e){}};
-function fuRenderHero(){
-var hero=document.querySelector('.hero');if(!hero)return;
-var m=fuGet('ph_hero_men'),w=fuGet('ph_hero_women');
-var box=document.getElementById('fuph');
-if(!m&&!w){if(box)box.remove();return}
-if(!box){box=document.createElement('div');box.id='fuph';hero.insertAdjacentElement('afterend',box)}
-var h='';
-if(m)h+='<div class="fux" style="background-image:url(\''+esc(m)+'\')" onclick="fuPick(\'Men\')"><span>Men<small>SHOP MEN</small></span></div>';
-if(w)h+='<div class="fux" style="background-image:url(\''+esc(w)+'\')" onclick="fuPick(\'Women\')"><span>Women<small>SHOP WOMEN</small></span></div>';
-box.style.gridTemplateColumns=(m&&w)?'1fr 1fr':'1fr';
-box.innerHTML=h;
-}
-function fuRenderCats(){
-var host=document.getElementById('fl');if(!host)return;
-var withPhoto=(CT||[]).filter(function(c){return fuGet('cat_photo_'+c.id)});
-var box=document.getElementById('fucats');
-if(!withPhoto.length){if(box)box.remove();return}
-if(!box){box=document.createElement('div');box.id='fucats';host.parentNode.insertBefore(box,host)}
-box.innerHTML=withPhoto.map(function(c){
-return '<div class="fucat" style="background-image:url(\''+esc(fuGet('cat_photo_'+c.id))+'\')" onclick="fuGoCat(\''+c.id+'\')"><span>'+esc(c.name)+'</span></div>';
-}).join('');
-}
-function fuRenderAll(){try{fuRenderHero()}catch(e){}try{fuRenderCats()}catch(e){}}
-window.fuRenderAll=fuRenderAll;
+try{var a=arr(k);a.splice(i,1);await put(k,a);IX[k]=0;paint();repaint(k);toast('Hat gayi')}
+catch(e){toast('Nahi hat sakti: '+e.message)}};
+window.fuList=function(){
+var h='<p class="mut">Kisi bhi cheez par tap karke uski photo badlein. Ya seedha site par us photo ke upar ✎ Photo dabayein.</p>';
+for(var i=0;i<SP.length;i++){var n=arr(SP[i].k).length;
+h+='<div class="kv" onclick="fuEdit(\''+SP[i].k+'\')"><b>'+SP[i].t+'</b><br><small>'+(n?n+' photo lagi hain':'Koi photo nahi')+'</small></div>'}
+h+='<p class="mut" style="margin-top:12px">Products ki photos purane tareeqe se product par tap karke badlein.</p>';
+panel('Website Photos',h)};
+function spin(k,el,a){
+if(TM[k]){clearInterval(TM[k]);TM[k]=0}
+if(a.length<2)return;
+TM[k]=setInterval(function(){
+if(!document.body.contains(el)){clearInterval(TM[k]);TM[k]=0;return}
+IX[k]=((IX[k]||0)+1)%a.length;bg(el,a[IX[k]],k)},4000)}
+function bg(el,u,k){
+var s=sp(k);
+el.style.backgroundImage=(s&&s.ov?'linear-gradient(rgba(36,19,9,.74),rgba(36,19,9,.74)),':'')+"url('"+u+"')";
+el.style.backgroundSize='cover';el.style.backgroundPosition='center'}
+function badge(s,el){
+var id='fub_'+s.k,old=document.getElementById(id);
+if(!E){if(old)old.remove();return}
+if(old)return;
+el.style.position='relative';
+if(s.mode=='logo')el.style.display='inline-block';
+var b=document.createElement('span');
+b.id=id;b.className='fued';b.textContent='✎ Photo';
+b.onclick=function(ev){ev.stopPropagation();ev.preventDefault();fuEdit(s.k)};
+el.appendChild(b)}
+function paint(){
+for(var i=0;i<SP.length;i++){
+var s=SP[i],el=document.querySelector(s.sel);if(!el)continue;
+var a=arr(s.k);
+if(s.mode=='logo'){
+var im=el.querySelector('img.fulogo');
+if(a.length){if(im)im.src=a[0];else{el.textContent='';var g=document.createElement('img');g.className='fulogo';g.src=a[0];g.alt='FU';el.appendChild(g)}}
+else if(im){el.textContent='FU'}
+}else{
+if(a.length){if(IX[s.k]==null)IX[s.k]=0;if(IX[s.k]>=a.length)IX[s.k]=0;
+bg(el,a[IX[s.k]],s.k);
+var pic=el.querySelector('img');if(pic)pic.style.display='none'}
+else{el.style.backgroundImage='';var p2=el.querySelector('img');if(p2)p2.style.display=''}
+spin(s.k,el,a)}
+badge(s,el)}}
+window.fuPaint=paint;
 var _draw=window.draw;
-if(typeof _draw==='function')window.draw=function(){var r=_draw.apply(this,arguments);try{fuRenderAll()}catch(e){}return r};
+if(typeof _draw==='function')window.draw=function(){var r=_draw.apply(this,arguments);try{paint()}catch(e){}return r};
 var _setEd=window.setEd;
 if(typeof _setEd==='function')window.setEd=function(){
 var r=_setEd.apply(this,arguments);
 try{
 var bar=document.querySelector('#adm .adm');
 if(bar&&M==2&&!document.getElementById('fuBtn')){
-var b=document.createElement('button');b.id='fuBtn';b.textContent='Website Photos';b.onclick=window.fuPhotos;
+var b=document.createElement('button');b.id='fuBtn';b.textContent='Website Photos';b.onclick=window.fuList;
 var last=bar.querySelector('button:last-child');
-if(last)bar.insertBefore(b,last);else bar.appendChild(b);
-}
+if(last)bar.insertBefore(b,last);else bar.appendChild(b)}
 }catch(e){}
-return r;
-};
+try{paint()}catch(e){}
+return r};
 try{setEd()}catch(e){}
-try{fuRenderAll()}catch(e){}
+try{paint()}catch(e){}
 })();
