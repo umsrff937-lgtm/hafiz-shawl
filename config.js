@@ -1,3 +1,4 @@
+
 const SB_URL="https://eknyqixcficgdkpthutq.supabase.co";
 const SB_KEY="sb_publishable_RhUG6pI6c0yBjibqKf3yZA_Gu48SIAC";
 const BRAND="FU";
@@ -9,4 +10,6 @@ const all=()=>{document.title=fx(document.title);if(document.body)fix(document.b
 new MutationObserver(ms=>{for(const m of ms){if(m.type=='childList')m.addedNodes.forEach(fix);else fix(m.target)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['href','alt','title']});
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',all);else all();
 })();
-addEventListener('load',()=>{const s=document.createElement('script');s.src='app5.js?v=1';document.body.appendChild(s)});
+addEventListener('load',()=>{const s=document.createElement('script');s.src='app5.js?v=1';
+const next=()=>{const t=document.createElement('script');t.src='app6.js?v=1';document.body.appendChild(t)};
+s.onload=next;s.onerror=next;document.body.appendChild(s)});
